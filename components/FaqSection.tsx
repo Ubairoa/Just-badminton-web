@@ -13,10 +13,7 @@ export function FaqSection() {
   };
 
   return (
-    <section
-      id="faq"
-      className="relative border-t border-slate-800/80 bg-[#0E1424]/70 py-20 sm:py-24"
-    >
+    <section id="faq" className="relative py-20 sm:py-24">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-400/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-sky-400 uppercase">

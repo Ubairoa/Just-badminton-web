@@ -96,7 +96,10 @@ export function TrialContactForm({ preselectedGroupId }: TrialContactFormProps) 
   );
 
   return (
-    <section id="contacto" className="relative py-20 sm:py-28">
+    <section
+      id="contacto"
+      className="relative border-y border-slate-800/80 bg-[#0E1424]/70 py-20 sm:py-28"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12">
           <motion.div

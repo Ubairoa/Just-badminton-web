@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Calendar, ShieldCheck, Trophy } from "lucide-react";
+import { ArrowUpRight, Calendar, ShieldCheck, Trophy } from "lucide-react";
 import { FEDERATION_AFFILIATIONS, NEWS_ITEMS } from "@/data/clubData";
 
 export function NewsCompetition() {
@@ -23,21 +23,23 @@ export function NewsCompetition() {
             </h2>
           </div>
           <p className="max-w-md text-sm text-slate-400 sm:text-base">
-            Seguimos activos durante toda la temporada en campeonatos alaveses, vascos y Torneos
-            Territoriales Rankeables (TTR).
+            Pulsa en cualquier noticia o evento para abrir la crónica completa en una pestaña nueva.
           </p>
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {NEWS_ITEMS.map((item, index) => (
-            <motion.article
+            <motion.a
               key={item.id}
+              href={`/actualidad/${item.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.45, delay: index * 0.08 }}
               whileHover={{ y: -5 }}
-              className="group flex flex-col overflow-hidden rounded-3xl border border-slate-800 bg-[#131B2E] transition-colors hover:border-emerald-500/45"
+              className="group flex flex-col overflow-hidden rounded-3xl border border-slate-800 bg-[#131B2E] transition-colors hover:border-emerald-500/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               <div className="relative h-52 w-full overflow-hidden">
                 <Image
@@ -70,8 +72,13 @@ export function NewsCompetition() {
                   {item.title}
                 </h3>
                 <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-400">{item.excerpt}</p>
+
+                <div className="mt-5 flex items-center justify-between border-t border-slate-800/80 pt-4 text-sm font-semibold text-emerald-400">
+                  <span>Leer noticia completa</span>
+                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </div>
               </div>
-            </motion.article>
+            </motion.a>
           ))}
         </div>
 

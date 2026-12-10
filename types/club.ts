@@ -38,19 +38,31 @@ export interface TrainingGroup {
   featured?: boolean;
 }
 
+export interface VenueMapPoint {
+  id: string;
+  label: string;
+  name: string;
+  address: string;
+  schedule: string;
+  mapsUrl: string;
+  embedQuery: string;
+}
+
 export interface Venue {
   id: string;
   name: string;
   badge: string;
   address: string;
   district: string;
+  scheduleSummary: string;
+  scheduleDetails: { place: string; hours: string }[];
   description: string;
   courtsInfo: string;
   amenities: string[];
   groupsHosted: string;
   imageUrl: string;
   mapsUrl: string;
-  embedQuery: string;
+  defaultMapPointId: string;
 }
 
 export interface NewsItem {
@@ -61,6 +73,21 @@ export interface NewsItem {
   excerpt: string;
   tag: string;
   imageUrl: string;
+  readTime: string;
+  location: string;
+  content: string[];
+  highlights: string[];
+}
+
+export type GalleryCategory = "Todas" | "Entrenamientos" | "Competición" | "Pistas";
+
+export interface GalleryItem {
+  id: string;
+  title: string;
+  caption: string;
+  category: Exclude<GalleryCategory, "Todas">;
+  imageUrl: string;
+  aspect?: "wide" | "tall" | "square";
 }
 
 export interface FaqItem {

@@ -43,7 +43,7 @@ export function Footer() {
             </p>
             <p className="mt-4 inline-flex items-center gap-2 text-sm text-slate-300">
               <MapPin className="h-4 w-4 text-emerald-400" />
-              Vitoria-Gasteiz, Álava · Polideportivo Aranalde y Centros Cívicos
+              Vitoria-Gasteiz, Álava · Aranalde, C.C. Ariznabarra y C.C. Salburua
             </p>
           </div>
 

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { AboutClub } from "./AboutClub";
 import { FaqSection } from "./FaqSection";
 import { Footer } from "./Footer";
+import { Gallery } from "./Gallery";
 import { GroupsSchedule } from "./GroupsSchedule";
 import { Hero } from "./Hero";
 import { Navbar } from "./Navbar";
@@ -34,6 +35,7 @@ export function ClubLanding() {
         <GroupsSchedule onSelectGroupForTrial={(groupId) => scrollToTrialForm(groupId)} />
         <Venues />
         <NewsCompetition />
+        <Gallery />
         <TrialContactForm preselectedGroupId={selectedGroupId} />
         <FaqSection />
       </main>

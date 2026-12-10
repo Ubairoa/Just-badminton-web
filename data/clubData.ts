@@ -1,6 +1,8 @@
 import type {
   ClubPillar,
   FaqItem,
+  GalleryCategory,
+  GalleryItem,
   GroupCategoryId,
   HeroStat,
   NavLink,
@@ -9,6 +11,7 @@ import type {
   Sponsor,
   TrainingGroup,
   Venue,
+  VenueMapPoint,
 } from "@/types/club";
 
 export const CLUB_INFO = {
@@ -33,6 +36,7 @@ export const NAV_LINKS: NavLink[] = [
   { label: "Grupos y Horarios", href: "#grupos" },
   { label: "Instalaciones", href: "#instalaciones" },
   { label: "Competición", href: "#competicion" },
+  { label: "Galería", href: "#galeria" },
   { label: "Contacto", href: "#contacto" },
 ];
 
@@ -128,7 +132,7 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
     levelTag: "Iniciación y Cantera",
     days: "Martes y Jueves",
     schedule: "17:00 – 18:00",
-    venue: "Centros Cívicos (Zabalgana / Lakua / Salburua)",
+    venue: "Centros Cívicos (Ariznabarra y Salburua)",
     focus:
       "Desplazamientos básicos, empuñaduras, coordinación y disfrute del bádminton mediante dinámicas y mini-partidos.",
     highlights: [
@@ -145,13 +149,14 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
     name: "Tecnificación Junior / Cadete-Sub19",
     ageRange: "12 – 18 años",
     levelTag: "Desarrollo y Competición",
-    days: "Lunes, Miércoles y Viernes",
-    schedule: "18:00 – 19:30",
+    days: "Lunes, Martes, Jueves y Viernes",
+    schedule: "16:00 – 17:30",
+    extraNote: "Excepto miércoles · Polideportivo Aranalde",
     venue: "Polideportivo Aranalde",
     focus:
       "Consolidación técnica de todos los golpes, táctica en pista completa, dobles y preparación para circuito autonómico y TTR.",
     highlights: [
-      "3 sesiones semanales de 90 min",
+      "Sesiones técnicas de 90 min",
       "Volante de pluma en fase competitiva",
       "Acompañamiento técnico en torneos",
     ],
@@ -165,14 +170,14 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
     name: "Absoluto / Competición Federada",
     ageRange: "+18 años / Nivel Avanzado",
     levelTag: "Alto Rendimiento Club",
-    days: "Martes y Jueves",
-    schedule: "20:00 – 22:00",
-    extraNote: "+ sesiones físicas y sparring",
-    venue: "Polideportivo Aranalde",
+    days: "Lunes, Martes, Jueves y Viernes",
+    schedule: "16:00 – 17:30 · C.C. Ariznabarra 18:00 – 20:00",
+    extraNote: "Excepto miércoles en Aranalde + sesiones físicas",
+    venue: "Polideportivo Aranalde y C.C. Ariznabarra",
     focus:
       "Entrenamiento exigente con multipunto, sistemas tácticos de competición, prevención de lesiones y preparación de liga y TTR.",
     highlights: [
-      "Sesiones de 2 horas con volante de pluma",
+      "Sesiones con volante de pluma",
       "Plan de preparación física complementaria",
       "Participación en rankings FVB y FESBA",
     ],
@@ -186,18 +191,52 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
     name: "Adultos Iniciación / Ocio",
     ageRange: "+18 años",
     levelTag: "Social y Mejora Técnica",
-    days: "Lunes y Miércoles",
-    schedule: "20:00 – 21:30",
-    venue: "Centros Cívicos (Zabalgana / Salburua)",
+    days: "Horarios en C.C. Ariznabarra y Salburua",
+    schedule: "Ariznabarra: 18:00 – 20:00",
+    extraNote: "Salburua: horarios por confirmar",
+    venue: "Centros Cívicos (Ariznabarra y Salburua)",
     focus:
       "Aprende la técnica correcta desde cero o mejora tus partidos en un entorno cercano, dinámico y pensado para desconectar.",
     highlights: [
       "No se requiere experiencia previa",
-      "45 min técnica + 45 min partidos",
+      "Técnica guiada + partidos rotativos",
       "Torneos internos y quedadas del club",
     ],
     monthlyPrice: "38 €",
     annualNote: "Matrícula anual 25 € · Licencia federativa opcional",
+  },
+];
+
+export const VENUE_MAP_POINTS: VenueMapPoint[] = [
+  {
+    id: "aranalde",
+    label: "Polideportivo Aranalde",
+    name: "Polideportivo Aranalde",
+    address: "Calle Andalucía, 27, 01003 Vitoria-Gasteiz, Álava",
+    schedule: "Todos los días de 16:00 a 17:30 (excepto miércoles)",
+    mapsUrl:
+      "https://www.google.com/maps/search/?api=1&query=Polideportivo+Aranalde+Vitoria-Gasteiz",
+    embedQuery: "Polideportivo+Aranalde,+Vitoria-Gasteiz",
+  },
+  {
+    id: "ariznabarra",
+    label: "C.C. Ariznabarra",
+    name: "Centro Cívico Ariznabarra",
+    address: "Calle Teodoro González de Zárate, 22, 01007 Vitoria-Gasteiz, Álava",
+    schedule: "De 18:00 a 20:00",
+    mapsUrl:
+      "https://www.google.com/maps/search/?api=1&query=Centro+Civico+Ariznabarra+Vitoria-Gasteiz",
+    embedQuery: "Centro+Civico+Ariznabarra,+Vitoria-Gasteiz",
+  },
+  {
+    id: "salburua",
+    label: "C.C. Salburua",
+    name: "Centro Cívico Salburua",
+    address: "Avenida Bratislava, 2, 01003 Vitoria-Gasteiz, Álava",
+    schedule: "Horarios por confirmar",
+    mapsUrl:
+      "https://www.google.com/maps/search/?api=1&query=Centro+Civico+Salburua+Vitoria-Gasteiz",
+    embedQuery: "Centro+Civico+Salburua,+Vitoria-Gasteiz",
   },
 ];
 
@@ -208,6 +247,13 @@ export const VENUES: Venue[] = [
     badge: "Sede Principal y Competición",
     address: "Calle Andalucía, 27, 01003 Vitoria-Gasteiz, Álava",
     district: "Zona Arana / Este",
+    scheduleSummary: "Todos los días de 16:00 a 17:30 (excepto miércoles)",
+    scheduleDetails: [
+      {
+        place: "Horario de pistas",
+        hours: "Todos los días de 16:00 a 17:30 (excepto miércoles)",
+      },
+    ],
     description:
       "Nuestra pista de referencia para los entrenamientos de tecnificación, competición federada y torneos territoriales. Espacio amplio con excelente altura libre e iluminación deportiva.",
     courtsInfo: "6 pistas reglamentarias BWF",
@@ -222,16 +268,21 @@ export const VENUES: Venue[] = [
       "https://images.unsplash.com/photo-1626721105368-a69248e93b32?auto=format&fit=crop&w=1200&q=80",
     mapsUrl:
       "https://www.google.com/maps/search/?api=1&query=Polideportivo+Aranalde+Vitoria-Gasteiz",
-    embedQuery: "Polideportivo+Aranalde,+Vitoria-Gasteiz",
+    defaultMapPointId: "aranalde",
   },
   {
     id: "centros-civicos",
     name: "Centros Cívicos de Vitoria-Gasteiz",
-    badge: "Escuela Base e Iniciación",
-    address: "Red Municipal: Zabalgana, Lakua y Salburua · Vitoria-Gasteiz",
-    district: "Zabalgana · Lakua · Salburua",
+    badge: "Ariznabarra y Salburua",
+    address: "Centro Cívico Ariznabarra y Centro Cívico Salburua · Vitoria-Gasteiz",
+    district: "Ariznabarra · Salburua",
+    scheduleSummary: "Ariznabarra: 18:00 – 20:00 · Salburua: horarios por confirmar",
+    scheduleDetails: [
+      { place: "C.C. Ariznabarra", hours: "18:00 – 20:00" },
+      { place: "C.C. Salburua", hours: "Horarios por confirmar" },
+    ],
     description:
-      "Acercamos el bádminton a los barrios de Vitoria-Gasteiz aprovechando las modernas canchas municipales para facilitar la conciliación familiar en escuela base y adultos.",
+      "Acercamos el bádminton a los barrios de Vitoria-Gasteiz en los Centros Cívicos de Ariznabarra y Salburua para facilitar el acceso a escuela base, iniciación y juego de adultos.",
     courtsInfo: "4 a 6 pistas por centro",
     amenities: [
       "Canchas polideportivas cubiertas",
@@ -243,14 +294,14 @@ export const VENUES: Venue[] = [
     imageUrl:
       "https://images.unsplash.com/photo-1521537634581-0dced2fee2ef?auto=format&fit=crop&w=1200&q=80",
     mapsUrl:
-      "https://www.google.com/maps/search/?api=1&query=Centro+Civico+Zabalgana+Vitoria-Gasteiz",
-    embedQuery: "Centro+Civico+Zabalgana,+Vitoria-Gasteiz",
+      "https://www.google.com/maps/search/?api=1&query=Centro+Civico+Ariznabarra+Vitoria-Gasteiz",
+    defaultMapPointId: "ariznabarra",
   },
 ];
 
 export const NEWS_ITEMS: NewsItem[] = [
   {
-    id: "ttr-vitoria",
+    id: "ttr-vitoria-gasteiz",
     category: "Competición",
     date: "Noviembre 2026",
     title: "Gran papel de Just_Badminton en el TTR de Vitoria-Gasteiz",
@@ -259,9 +310,22 @@ export const NEWS_ITEMS: NewsItem[] = [
     tag: "Circuito TTR · 4 Podios",
     imageUrl:
       "https://images.unsplash.com/photo-1708312604109-16c0be9326cd?auto=format&fit=crop&w=1200&q=80",
+    readTime: "3 min de lectura",
+    location: "Polideportivo Aranalde · Vitoria-Gasteiz",
+    content: [
+      "El pabellón vitoriano volvió a vibrar con una nueva edición del Torneo Territorial Rankeable (TTR) de Vitoria-Gasteiz, puntuable para el ranking nacional de la FESBA y el circuito autonómico de la Federación Vasca de Bádminton.",
+      "La expedición de Just_Badminton acudió con representación en las categorías Sub15, Sub17 y Absoluto, mostrando una notable solidez táctica en los partidos a tres sets y un gran nivel de intensidad en los desplazamientos.",
+      "El balance final dejó cuatro podios para el club, destacando especialmente la coordinación en dobles mixtos y el estreno en fase final de varios jugadores procedentes de nuestra cantera de tecnificación.",
+      "Desde el cuerpo técnico valoramos muy positivamente la evolución del grupo en este primer tramo de la temporada y ya preparamos la próxima cita del calendario autonómico.",
+    ],
+    highlights: [
+      "4 medallas totales entre categorías Sub17 y Absoluto",
+      "Más de 18 jugadores del club en competición oficial",
+      "Puntos clave sumados para el Ranking Nacional FESBA",
+    ],
   },
   {
-    id: "inscripciones-2026-2027",
+    id: "inscripciones-temporada-2026-2027",
     category: "Club",
     date: "Temporada 2026/2027",
     title: "Apertura de inscripciones temporada 2026/2027",
@@ -270,9 +334,22 @@ export const NEWS_ITEMS: NewsItem[] = [
     tag: "Plazas Abiertas",
     imageUrl:
       "https://images.unsplash.com/photo-1617696618050-b0fef0c666af?auto=format&fit=crop&w=1200&q=80",
+    readTime: "2 min de lectura",
+    location: "Aranalde · C.C. Ariznabarra · C.C. Salburua",
+    content: [
+      "Arrancamos la temporada 2026/2027 con energía renovada y plazas abiertas para nuevos jugadores de todas las edades y niveles en Vitoria-Gasteiz.",
+      "Mantenemos nuestra estructura dividida en Escuela Base (Peque-Bádminton), Tecnificación Junior, Absoluto Federado y Adultos Iniciación / Ocio, entrenando entre el Polideportivo Aranalde y los Centros Cívicos de Ariznabarra y Salburua.",
+      "Si nunca has empuñado una raqueta de bádminton o si llevas tiempo buscando un club con entrenamientos estructurados, puedes reservar una clase de prueba gratuita antes de formalizar tu inscripción.",
+      "El club gestiona directamente las licencias federativas FVB/FESBA, el seguro escolar deportivo y el préstamo de material durante las primeras sesiones de adaptación.",
+    ],
+    highlights: [
+      "Primera clase de prueba 100% gratuita y sin compromiso",
+      "Préstamo de raqueta y volantes durante la iniciación",
+      "Tramitación directa de licencia federativa FVB / FESBA",
+    ],
   },
   {
-    id: "puertas-abiertas",
+    id: "puertas-abiertas-torneo-social",
     category: "Evento Social",
     date: "Próxima cita",
     title: "Jornada de puertas abiertas y torneo social interno",
@@ -281,6 +358,83 @@ export const NEWS_ITEMS: NewsItem[] = [
     tag: "Acceso Gratuito",
     imageUrl:
       "https://images.unsplash.com/photo-1776999035766-9c2b5cddf613?auto=format&fit=crop&w=1200&q=80",
+    readTime: "2 min de lectura",
+    location: "Vitoria-Gasteiz · Acceso Libre",
+    content: [
+      "Organizamos una nueva jornada de puertas abiertas pensada para familias, jóvenes y adultos de Vitoria-Gasteiz que quieran descubrir el bádminton en primera persona.",
+      "Durante la primera hora realizaremos estaciones dinámicas de iniciación con nuestros entrenadores titulados: juegos de coordinación, técnica básica de saque y retos de precisión con volante.",
+      "A continuación celebraremos un torneo social interno formato americano con parejas rotativas, donde mezclaremos jugadores veteranos con recién llegados para garantizar diversión y ambiente de club.",
+      "Solo necesitas traer ropa deportiva cómoda y zapatillas limpias de suela indoor (non-marking). Las raquetas y los volantes los ponemos nosotros.",
+    ],
+    highlights: [
+      "Entrada gratuita abierta a familias, amigos y aficionados",
+      "Mini-partidos rotativos por parejas sin presión competitiva",
+      "Material de juego proporcionado por Just_Badminton",
+    ],
+  },
+];
+
+export const GALLERY_CATEGORIES: GalleryCategory[] = [
+  "Todas",
+  "Entrenamientos",
+  "Competición",
+  "Pistas",
+];
+
+export const GALLERY_ITEMS: GalleryItem[] = [
+  {
+    id: "gal-1",
+    title: "Remate en suspensión en pista",
+    caption: "Sesión de tecnificación y trabajo de ataque en pista indoor reglamentaria.",
+    category: "Competición",
+    imageUrl:
+      "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=1400&q=85",
+    aspect: "wide",
+  },
+  {
+    id: "gal-2",
+    title: "Equipamiento listo para el partido",
+    caption: "Raquetas y volantes preparados antes de iniciar los entrenamientos de tarde.",
+    category: "Pistas",
+    imageUrl:
+      "https://images.unsplash.com/photo-1599474924187-334a4ae5bd3c?auto=format&fit=crop&w=1200&q=80",
+    aspect: "square",
+  },
+  {
+    id: "gal-3",
+    title: "Intensidad en torneo TTR",
+    caption: "Concentración en pista durante los cruces de fase final autonómica.",
+    category: "Competición",
+    imageUrl:
+      "https://images.unsplash.com/photo-1708312604109-16c0be9326cd?auto=format&fit=crop&w=1200&q=80",
+    aspect: "square",
+  },
+  {
+    id: "gal-4",
+    title: "Pistas cubiertas de entrenamiento",
+    caption: "Espacio amplio con líneas reglamentarias para juego individual y dobles.",
+    category: "Pistas",
+    imageUrl:
+      "https://images.unsplash.com/photo-1626721105368-a69248e93b32?auto=format&fit=crop&w=1200&q=80",
+    aspect: "square",
+  },
+  {
+    id: "gal-5",
+    title: "Dinámica de golpeo y desplazamientos",
+    caption: "Trabajo técnico de red, defensas y transiciones en grupo de adultos y junior.",
+    category: "Entrenamientos",
+    imageUrl:
+      "https://images.unsplash.com/photo-1617696618050-b0fef0c666af?auto=format&fit=crop&w=1200&q=80",
+    aspect: "square",
+  },
+  {
+    id: "gal-6",
+    title: "Volante en juego",
+    caption: "Detalle del volante de pluma en nuestras sesiones de control y precisión.",
+    category: "Entrenamientos",
+    imageUrl:
+      "https://images.unsplash.com/photo-1521537634581-0dced2fee2ef?auto=format&fit=crop&w=1200&q=80",
+    aspect: "wide",
   },
 ];
 
@@ -288,12 +442,14 @@ export const FEDERATION_AFFILIATIONS = [
   {
     code: "FVB",
     name: "Federación Vasca y Alavesa de Bádminton",
-    description: "Club afiliado en competiciones territoriales de Álava y Campeonatos de Euskadi.",
+    description:
+      "Club afiliado en competiciones territoriales de Álava y Campeonatos de Euskadi.",
   },
   {
     code: "FESBA",
     name: "Federación Española de Bádminton",
-    description: "Participación oficial en el Ranking Nacional y Torneos Territoriales Rankeables (TTR).",
+    description:
+      "Participación oficial en el Ranking Nacional y Torneos Territoriales Rankeables (TTR).",
   },
 ];
 
@@ -327,7 +483,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "calzado",
     question: "¿Qué calzado necesito para jugar en pista cubierta?",
     answer:
-      "Para cuidar el parqué y el pavimento sintético de Aranalde y los Centros Cívicos es imprescindible llevar zapatillas deportivas limpias de uso exclusivamente indoor, preferiblemente con suela de goma non-marking (que no deja marcas negras) y buena sujeción lateral para los desplazamientos rápidos.",
+      "Para cuidar el parqué y el pavimento sintético de Aranalde y los Centros Cívicos de Ariznabarra y Salburua es imprescindible llevar zapatillas deportivas limpias de uso exclusivamente indoor, preferiblemente con suela de goma non-marking (que no deja marcas negras) y buena sujeción lateral para los desplazamientos rápidos.",
   },
 ];
 
