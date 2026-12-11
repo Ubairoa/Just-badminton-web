@@ -2,39 +2,138 @@
 
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, CalendarDays, Check, Clock, MapPin, Sparkles } from "lucide-react";
-import { GROUP_TABS, TRAINING_GROUPS } from "@/data/clubData";
-import type { GroupCategoryId } from "@/types/club";
+import {
+  ArrowUpRight,
+  CalendarDays,
+  Check,
+  Clock,
+  MapPin,
+  Plus,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
+import type { TrainingGroup } from "@/types/club";
+import { useCms } from "./cms/CmsContext";
+import { EditableText } from "./cms/EditableText";
 
 interface GroupsScheduleProps {
   onSelectGroupForTrial: (groupId: string) => void;
 }
 
 export function GroupsSchedule({ onSelectGroupForTrial }: GroupsScheduleProps) {
-  const [activeTab, setActiveTab] = useState<GroupCategoryId>("all");
+  const { data, editMode, updateData } = useCms();
+  const { groups, sectionCopy } = data;
+  const [activeTab, setActiveTab] = useState<string>("all");
+
+  const tabs = [
+    { id: "all", label: "Todos los grupos" },
+    ...groups.map((g) => ({ id: g.id, label: g.tabLabel || g.name })),
+  ];
 
   const visibleGroups =
-    activeTab === "all"
-      ? TRAINING_GROUPS
-      : TRAINING_GROUPS.filter((group) => group.id === activeTab);
+    activeTab === "all" ? groups : groups.filter((group) => group.id === activeTab);
+
+  const updateGroup = (groupId: string, patch: Partial<TrainingGroup>) => {
+    updateData((prev) => ({
+      ...prev,
+      groups: prev.groups.map((g) => (g.id === groupId ? { ...g, ...patch } : g)),
+    }));
+  };
+
+  const handleAddGroup = () => {
+    const newId = `grupo-${Date.now()}` as TrainingGroup["id"];
+    const nextGroup: TrainingGroup = {
+      id: newId,
+      tabLabel: "Nuevo Grupo",
+      name: "Nuevo Grupo de Entrenamiento",
+      ageRange: "Todas las edades",
+      levelTag: "Iniciación / Perfeccionamiento",
+      days: "Lunes y Miércoles",
+      schedule: "18:00 – 19:30",
+      venue: "Polideportivo Aranalde",
+      focus: "Describe el enfoque técnico y objetivos principales de este grupo.",
+      highlights: [
+        "Entrenador titulado en pista",
+        "Material de prueba disponible",
+        "Ambiente cercano y dinámico",
+      ],
+      monthlyPrice: "35 €",
+      annualNote: "Matrícula anual orientativa · Consultar condiciones",
+    };
+
+    updateData((prev) => ({
+      ...prev,
+      groups: [...prev.groups, nextGroup],
+    }));
+    setActiveTab("all");
+  };
+
+  const handleRemoveGroup = (groupId: string) => {
+    updateData((prev) => ({
+      ...prev,
+      groups: prev.groups.filter((g) => g.id !== groupId),
+    }));
+    if (activeTab === groupId) {
+      setActiveTab("all");
+    }
+  };
 
   return (
     <section
       id="grupos"
+      data-component="GroupsSchedule"
       className="relative border-y border-slate-800/80 bg-[#0E1424]/70 py-20 sm:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-emerald-400 uppercase">
-            Temporada 2026/2027
-          </span>
-          <h2 className="font-display mt-4 text-3xl font-extrabold tracking-tight text-slate-50 sm:text-5xl">
-            Grupos, niveles y horarios
-          </h2>
-          <p className="mt-4 text-base text-slate-400 sm:text-lg">
-            Filtra por categoría para consultar días, franja horaria, sede de entrenamiento en
-            Vitoria-Gasteiz y cuota orientativa.
-          </p>
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-3xl">
+            <EditableText
+              value={sectionCopy.groupsBadge}
+              multiline={false}
+              className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-emerald-400 uppercase"
+              onChange={(val) =>
+                updateData((prev) => ({
+                  ...prev,
+                  sectionCopy: { ...prev.sectionCopy, groupsBadge: val },
+                }))
+              }
+            />
+            <EditableText
+              as="h2"
+              multiline={false}
+              value={sectionCopy.groupsTitle}
+              className="font-display mt-4 text-3xl font-extrabold tracking-tight text-slate-50 sm:text-5xl"
+              onChange={(val) =>
+                updateData((prev) => ({
+                  ...prev,
+                  sectionCopy: { ...prev.sectionCopy, groupsTitle: val },
+                }))
+              }
+            />
+            <EditableText
+              as="p"
+              value={sectionCopy.groupsDescription}
+              className="mt-4 text-base text-slate-400 sm:text-lg"
+              onChange={(val) =>
+                updateData((prev) => ({
+                  ...prev,
+                  sectionCopy: { ...prev.sectionCopy, groupsDescription: val },
+                }))
+              }
+            />
+          </div>
+
+          {editMode && (
+            <button
+              type="button"
+              data-cms-ui="true"
+              onClick={handleAddGroup}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+            >
+              <Plus className="h-4 w-4" />
+              Añadir grupo / horario
+            </button>
+          )}
         </div>
 
         <div
@@ -42,7 +141,7 @@ export function GroupsSchedule({ onSelectGroupForTrial }: GroupsScheduleProps) {
           aria-label="Filtrar grupos de entrenamiento"
           className="mt-9 flex flex-wrap gap-2 rounded-2xl border border-slate-800 bg-[#0B0F19]/90 p-2"
         >
-          {GROUP_TABS.map((tab) => {
+          {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
@@ -83,32 +182,63 @@ export function GroupsSchedule({ onSelectGroupForTrial }: GroupsScheduleProps) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.28 }}
-                className={`flex flex-col justify-between rounded-3xl border bg-[#131B2E] p-7 transition-all hover:border-emerald-500/50 ${
+                className={`relative flex flex-col justify-between rounded-3xl border bg-[#131B2E] p-7 transition-all hover:border-emerald-500/50 ${
                   group.featured
                     ? "border-emerald-500/35 shadow-lg shadow-emerald-950/30"
                     : "border-slate-800"
                 }`}
               >
+                {editMode && (
+                  <button
+                    type="button"
+                    data-cms-ui="true"
+                    title="Eliminar grupo"
+                    onClick={() => handleRemoveGroup(group.id)}
+                    className="absolute top-4 right-4 z-10 inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-500 hover:text-white"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Eliminar
+                  </button>
+                )}
+
                 <div>
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full border border-sky-400/25 bg-sky-400/10 px-3 py-0.5 text-xs font-semibold text-sky-400">
-                          {group.ageRange}
-                        </span>
-                        <span className="rounded-full border border-slate-700 bg-[#0B0F19] px-3 py-0.5 text-xs font-medium text-slate-300">
-                          {group.levelTag}
-                        </span>
+                        <EditableText
+                          multiline={false}
+                          value={group.ageRange}
+                          className="rounded-full border border-sky-400/25 bg-sky-400/10 px-3 py-0.5 text-xs font-semibold text-sky-400"
+                          onChange={(val) => updateGroup(group.id, { ageRange: val })}
+                        />
+                        <EditableText
+                          multiline={false}
+                          value={group.levelTag}
+                          className="rounded-full border border-slate-700 bg-[#0B0F19] px-3 py-0.5 text-xs font-medium text-slate-300"
+                          onChange={(val) => updateGroup(group.id, { levelTag: val })}
+                        />
                       </div>
-                      <h3 className="font-display mt-3 text-2xl font-bold text-slate-50">
-                        {group.name}
-                      </h3>
+                      <EditableText
+                        as="h3"
+                        multiline={false}
+                        value={group.name}
+                        className="font-display mt-3 text-2xl font-bold text-slate-50"
+                        onChange={(val) =>
+                          updateGroup(group.id, {
+                            name: val,
+                            tabLabel: val.replace(/<[^>]+>/g, "").slice(0, 24),
+                          })
+                        }
+                      />
                     </div>
 
-                    <div className="text-right">
-                      <span className="font-display text-3xl font-black text-emerald-400">
-                        {group.monthlyPrice}
-                      </span>
+                    <div className={`text-right ${editMode ? "pt-6" : ""}`}>
+                      <EditableText
+                        multiline={false}
+                        value={group.monthlyPrice}
+                        className="font-display text-3xl font-black text-emerald-400"
+                        onChange={(val) => updateGroup(group.id, { monthlyPrice: val })}
+                      />
                       <span className="block text-xs font-medium text-slate-400">/ mes</span>
                     </div>
                   </div>
@@ -116,55 +246,97 @@ export function GroupsSchedule({ onSelectGroupForTrial }: GroupsScheduleProps) {
                   <div className="mt-5 grid gap-3 rounded-2xl border border-slate-800/90 bg-[#0B0F19]/80 p-4 sm:grid-cols-2">
                     <div className="flex items-start gap-2.5">
                       <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                           Días
                         </p>
-                        <p className="text-sm font-semibold text-slate-100">{group.days}</p>
+                        <EditableText
+                          as="p"
+                          multiline={false}
+                          value={group.days}
+                          className="text-sm font-semibold text-slate-100"
+                          onChange={(val) => updateGroup(group.id, { days: val })}
+                        />
                       </div>
                     </div>
 
                     <div className="flex items-start gap-2.5">
                       <Clock className="mt-0.5 h-4 w-4 shrink-0 text-lime-400" />
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                           Horario
                         </p>
-                        <p className="text-sm font-semibold text-slate-100">{group.schedule}</p>
-                        {group.extraNote && (
-                          <p className="text-xs font-medium text-emerald-400">{group.extraNote}</p>
+                        <EditableText
+                          as="p"
+                          multiline={false}
+                          value={group.schedule}
+                          className="text-sm font-semibold text-slate-100"
+                          onChange={(val) => updateGroup(group.id, { schedule: val })}
+                        />
+                        {(group.extraNote || editMode) && (
+                          <EditableText
+                            as="p"
+                            multiline={false}
+                            value={group.extraNote || ""}
+                            placeholder="Nota adicional..."
+                            className="text-xs font-medium text-emerald-400"
+                            onChange={(val) => updateGroup(group.id, { extraNote: val })}
+                          />
                         )}
                       </div>
                     </div>
 
                     <div className="flex items-start gap-2.5 sm:col-span-2">
                       <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                           Sede de entrenamiento
                         </p>
-                        <p className="text-sm font-medium text-slate-200">{group.venue}</p>
+                        <EditableText
+                          as="p"
+                          multiline={false}
+                          value={group.venue}
+                          className="text-sm font-medium text-slate-200"
+                          onChange={(val) => updateGroup(group.id, { venue: val })}
+                        />
                       </div>
                     </div>
                   </div>
 
-                  <p className="mt-5 text-sm leading-relaxed text-slate-400">{group.focus}</p>
+                  <EditableText
+                    as="p"
+                    value={group.focus}
+                    className="mt-5 text-sm leading-relaxed text-slate-400"
+                    onChange={(val) => updateGroup(group.id, { focus: val })}
+                  />
 
                   <ul className="mt-4 space-y-2">
-                    {group.highlights.map((item) => (
-                      <li key={item} className="flex items-center gap-2.5 text-sm text-slate-300">
+                    {group.highlights.map((item, idx) => (
+                      <li key={idx} className="flex items-center gap-2.5 text-sm text-slate-300">
                         <Check className="h-4 w-4 shrink-0 text-emerald-400" />
-                        <span>{item}</span>
+                        <EditableText
+                          value={item}
+                          multiline={false}
+                          onChange={(val) =>
+                            updateGroup(group.id, {
+                              highlights: group.highlights.map((h, i) => (i === idx ? val : h)),
+                            })
+                          }
+                        />
                       </li>
                     ))}
                   </ul>
                 </div>
 
                 <div className="mt-7 flex flex-col gap-4 border-t border-slate-800/80 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="flex items-start gap-1.5 text-xs text-slate-400">
+                  <div className="flex items-start gap-1.5 text-xs text-slate-400">
                     <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400" />
-                    <span>{group.annualNote}</span>
-                  </p>
+                    <EditableText
+                      value={group.annualNote}
+                      multiline={false}
+                      onChange={(val) => updateGroup(group.id, { annualNote: val })}
+                    />
+                  </div>
                   <button
                     type="button"
                     onClick={() => onSelectGroupForTrial(group.id)}

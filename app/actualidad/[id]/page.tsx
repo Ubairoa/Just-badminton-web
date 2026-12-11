@@ -5,48 +5,58 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight, Calendar, CheckCircle2, Clock, MapPin } from "lucide-react";
 import { Logo } from "@/components/Logo";
-import { CLUB_INFO, NEWS_ITEMS } from "@/data/clubData";
+import { getCmsData } from "@/lib/cmsStorage";
+import { sanitizeRichHtml } from "@/lib/sanitizeHtml";
+
+export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-export function generateStaticParams() {
-  return NEWS_ITEMS.map((item) => ({ id: item.id }));
+function stripTags(value: string): string {
+  return value.replace(/<[^>]+>/g, "").trim();
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
-  const article = NEWS_ITEMS.find((item) => item.id === id);
+  const cmsData = await getCmsData();
+  const article = cmsData.news.find((item) => item.id === id);
 
   if (!article) {
     return {
-      title: `Actualidad | ${CLUB_INFO.name}`,
+      title: `Actualidad | ${cmsData.clubInfo.name}`,
     };
   }
 
   return {
-    title: `${article.title} | ${CLUB_INFO.name}`,
-    description: article.excerpt,
+    title: `${stripTags(article.title)} | ${cmsData.clubInfo.name}`,
+    description: stripTags(article.excerpt),
   };
 }
 
 export default async function NewsArticlePage({ params }: PageProps) {
   const { id } = await params;
-  const article = NEWS_ITEMS.find((item) => item.id === id);
+  const cmsData = await getCmsData();
+  const article = cmsData.news.find((item) => item.id === id);
 
   if (!article) {
     notFound();
   }
 
-  const relatedNews = NEWS_ITEMS.filter((item) => item.id !== article.id);
+  const relatedNews = cmsData.news.filter((item) => item.id !== article.id);
+  const isLocalOrData =
+    article.imageUrl.startsWith("data:") || article.imageUrl.startsWith("/uploads/");
 
   return (
     <div className="min-h-screen bg-[#0B0F19] text-slate-50">
       <header className="sticky top-0 z-40 border-b border-slate-800/90 bg-[#0B0F19]/90 py-4 backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
-            <Logo />
+          <Link
+            href="/"
+            className="rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          >
+            <Logo logoImageUrl={cmsData.clubInfo.logoImageUrl} />
           </Link>
           <Link
             href="/#competicion"
@@ -60,22 +70,25 @@ export default async function NewsArticlePage({ params }: PageProps) {
 
       <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
-            {article.category}
-          </span>
-          <span className="rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1 text-xs font-semibold text-sky-300">
-            {article.tag}
-          </span>
+          <span
+            className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300"
+            dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(article.category) }}
+          />
+          <span
+            className="rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1 text-xs font-semibold text-sky-300"
+            dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(article.tag) }}
+          />
         </div>
 
-        <h1 className="font-display mt-5 text-3xl font-extrabold tracking-tight text-slate-50 sm:text-5xl sm:leading-tight">
-          {article.title}
-        </h1>
+        <h1
+          className="font-display mt-5 text-3xl font-extrabold tracking-tight text-slate-50 sm:text-5xl sm:leading-tight"
+          dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(article.title) }}
+        />
 
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-400">
           <span className="inline-flex items-center gap-2">
             <Calendar className="h-4 w-4 text-emerald-400" />
-            {article.date}
+            <span dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(article.date) }} />
           </span>
           <span className="inline-flex items-center gap-2">
             <Clock className="h-4 w-4 text-lime-400" />
@@ -90,17 +103,21 @@ export default async function NewsArticlePage({ params }: PageProps) {
         <div className="relative mt-8 aspect-[16/9] w-full overflow-hidden rounded-3xl border border-slate-800 bg-[#131B2E]">
           <Image
             src={article.imageUrl}
-            alt={article.title}
+            alt={stripTags(article.title)}
             fill
             priority
+            unoptimized={isLocalOrData}
             sizes="(max-width: 1024px) 100vw, 896px"
             className="object-cover"
           />
         </div>
 
         <article className="mt-10 space-y-5 text-base leading-relaxed text-slate-300 sm:text-lg">
-          {article.content.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+          {article.content.map((paragraph, idx) => (
+            <p
+              key={idx}
+              dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(paragraph) }}
+            />
           ))}
         </article>
 
@@ -109,8 +126,11 @@ export default async function NewsArticlePage({ params }: PageProps) {
             Puntos destacados
           </h2>
           <ul className="mt-4 space-y-3">
-            {article.highlights.map((highlight) => (
-              <li key={highlight} className="flex items-start gap-3 text-sm text-slate-200 sm:text-base">
+            {article.highlights.map((highlight, idx) => (
+              <li
+                key={idx}
+                className="flex items-start gap-3 text-sm text-slate-200 sm:text-base"
+              >
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
                 <span>{highlight}</span>
               </li>
@@ -134,24 +154,30 @@ export default async function NewsArticlePage({ params }: PageProps) {
           </div>
         </section>
 
-        <section className="mt-14 border-t border-slate-800 pt-10">
-          <h2 className="font-display text-xl font-bold text-slate-50">Otras noticias del club</h2>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2">
-            {relatedNews.map((item) => (
-              <Link
-                key={item.id}
-                href={`/actualidad/${item.id}`}
-                className="group rounded-2xl border border-slate-800 bg-[#131B2E] p-5 transition-colors hover:border-emerald-500/45"
-              >
-                <span className="text-xs font-semibold text-emerald-400">{item.category}</span>
-                <h3 className="font-display mt-1.5 text-lg font-bold text-slate-100 group-hover:text-emerald-300">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm text-slate-400">{item.excerpt}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
+        {relatedNews.length > 0 && (
+          <section className="mt-14 border-t border-slate-800 pt-10">
+            <h2 className="font-display text-xl font-bold text-slate-50">
+              Otras noticias del club
+            </h2>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              {relatedNews.map((item) => (
+                <Link
+                  key={item.id}
+                  href={`/actualidad/${item.id}`}
+                  className="group rounded-2xl border border-slate-800 bg-[#131B2E] p-5 transition-colors hover:border-emerald-500/45"
+                >
+                  <span className="text-xs font-semibold text-emerald-400">
+                    {stripTags(item.category)}
+                  </span>
+                  <h3 className="font-display mt-1.5 text-lg font-bold text-slate-100 group-hover:text-emerald-300">
+                    {stripTags(item.title)}
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-400">{stripTags(item.excerpt)}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
     </div>
   );

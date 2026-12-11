@@ -3,23 +3,30 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Mail, MapPin, X } from "lucide-react";
-import { CLUB_INFO, NAV_LINKS, SPONSORS } from "@/data/clubData";
+import { NAV_LINKS } from "@/data/clubData";
+import { useCms } from "./cms/CmsContext";
+import { EditableText } from "./cms/EditableText";
 import { Logo } from "./Logo";
 
 type LegalDoc = "aviso" | "privacidad" | null;
 
 export function Footer() {
+  const { data, editMode, updateData } = useCms();
+  const { clubInfo, sponsors, sectionCopy } = data;
   const [legalDoc, setLegalDoc] = useState<LegalDoc>(null);
 
   return (
-    <footer className="border-t border-slate-800 bg-[#080C15] pt-16 pb-10">
+    <footer
+      data-component="Footer"
+      className="border-t border-slate-800 bg-[#080C15] pt-16 pb-20"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-2xl border border-slate-800/90 bg-[#131B2E]/60 p-6">
           <p className="text-center text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase">
             Instituciones, Federación y Colaboradores
           </p>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {SPONSORS.map((sponsor) => (
+            {sponsors.map((sponsor) => (
               <div
                 key={sponsor.id}
                 className="flex flex-col items-center justify-center rounded-xl border border-slate-800 bg-[#0B0F19]/80 px-4 py-4 text-center transition-colors hover:border-emerald-500/35"
@@ -36,11 +43,27 @@ export function Footer() {
 
         <div className="mt-12 grid gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
-            <Logo />
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
-              Club de bádminton en Vitoria-Gasteiz dedicado a la formación de base, tecnificación
-              federada y bádminton social para todas las edades y niveles.
-            </p>
+            <Logo
+              logoImageUrl={clubInfo.logoImageUrl}
+              editable={editMode}
+              onChangeLogo={(url) =>
+                updateData((prev) => ({
+                  ...prev,
+                  clubInfo: { ...prev.clubInfo, logoImageUrl: url },
+                }))
+              }
+            />
+            <EditableText
+              as="p"
+              value={sectionCopy.footerDescription}
+              className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400"
+              onChange={(val) =>
+                updateData((prev) => ({
+                  ...prev,
+                  sectionCopy: { ...prev.sectionCopy, footerDescription: val },
+                }))
+              }
+            />
             <p className="mt-4 inline-flex items-center gap-2 text-sm text-slate-300">
               <MapPin className="h-4 w-4 text-emerald-400" />
               Vitoria-Gasteiz, Álava · Aranalde, C.C. Ariznabarra y C.C. Salburua
@@ -72,7 +95,7 @@ export function Footer() {
             <ul className="mt-4 space-y-3">
               <li>
                 <a
-                  href={CLUB_INFO.instagramUrl}
+                  href={clubInfo.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2.5 text-sm text-slate-300 transition-colors hover:text-emerald-400"
@@ -91,16 +114,16 @@ export function Footer() {
                     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                     <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
                   </svg>
-                  <span>{CLUB_INFO.instagramHandle}</span>
+                  <span>{clubInfo.instagramHandle}</span>
                 </a>
               </li>
               <li>
                 <a
-                  href={`mailto:${CLUB_INFO.email}`}
+                  href={`mailto:${clubInfo.email}`}
                   className="inline-flex items-center gap-2.5 text-sm text-slate-300 transition-colors hover:text-sky-400"
                 >
                   <Mail className="h-4 w-4 text-sky-400" />
-                  <span>{CLUB_INFO.email}</span>
+                  <span>{clubInfo.email}</span>
                 </a>
               </li>
             </ul>
@@ -109,7 +132,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-800/80 pt-7 text-xs text-slate-500 sm:flex-row">
           <p>
-            © {new Date().getFullYear()} Club Deportivo {CLUB_INFO.name} Vitoria-Gasteiz. Todos los
+            © {new Date().getFullYear()} Club Deportivo {clubInfo.name} Vitoria-Gasteiz. Todos los
             derechos reservados.
           </p>
           <div className="flex items-center gap-5">
@@ -163,15 +186,14 @@ export function Footer() {
                 {legalDoc === "aviso" ? (
                   <>
                     <p>
-                      Sitio web oficial del Club Deportivo{" "}
-                      <strong>{CLUB_INFO.name}</strong>, entidad deportiva sin ánimo de lucro con
-                      sede en Vitoria-Gasteiz (Álava).
+                      Sitio web oficial del Club Deportivo <strong>{clubInfo.name}</strong>,
+                      entidad deportiva sin ánimo de lucro con sede en Vitoria-Gasteiz (Álava).
                     </p>
                     <p>
                       Para cualquier consulta administrativa, deportiva o de patrocinio puedes
                       escribirnos a{" "}
-                      <a href={`mailto:${CLUB_INFO.email}`} className="text-emerald-400 underline">
-                        {CLUB_INFO.email}
+                      <a href={`mailto:${clubInfo.email}`} className="text-emerald-400 underline">
+                        {clubInfo.email}
                       </a>
                       .
                     </p>
@@ -187,8 +209,8 @@ export function Footer() {
                       No cedemos tus datos a terceros salvo obligación legal o tramitación de
                       licencia deportiva solicitada por el jugador ante la FVB / FESBA. Puedes
                       solicitar su rectificación o supresión escribiendo a{" "}
-                      <a href={`mailto:${CLUB_INFO.email}`} className="text-emerald-400 underline">
-                        {CLUB_INFO.email}
+                      <a href={`mailto:${clubInfo.email}`} className="text-emerald-400 underline">
+                        {clubInfo.email}
                       </a>
                       .
                     </p>

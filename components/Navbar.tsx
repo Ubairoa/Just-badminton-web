@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { NAV_LINKS } from "@/data/clubData";
+import { useCms } from "./cms/CmsContext";
 import { Logo } from "./Logo";
 
 interface NavbarProps {
@@ -11,6 +12,7 @@ interface NavbarProps {
 }
 
 export function Navbar({ onTrialClick }: NavbarProps) {
+  const { data, editMode, updateData } = useCms();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -34,6 +36,7 @@ export function Navbar({ onTrialClick }: NavbarProps) {
 
   return (
     <header
+      data-component="Navbar"
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         scrolled
           ? "border-b border-slate-800/90 bg-[#0B0F19]/85 py-3 shadow-lg shadow-black/30 backdrop-blur-xl"
@@ -44,9 +47,18 @@ export function Navbar({ onTrialClick }: NavbarProps) {
         <a
           href="#inicio"
           aria-label="Ir al inicio de Just_Badminton"
-          className="focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded-lg"
+          className="rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
         >
-          <Logo />
+          <Logo
+            logoImageUrl={data.clubInfo.logoImageUrl}
+            editable={editMode}
+            onChangeLogo={(url) =>
+              updateData((prev) => ({
+                ...prev,
+                clubInfo: { ...prev.clubInfo, logoImageUrl: url },
+              }))
+            }
+          />
         </a>
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Navegación principal">

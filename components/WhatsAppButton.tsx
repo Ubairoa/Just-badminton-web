@@ -3,10 +3,11 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
-import { CLUB_INFO } from "@/data/clubData";
+import { useCms } from "./cms/CmsContext";
 
 export function WhatsAppButton() {
-  const href = `https://wa.me/${CLUB_INFO.whatsappNumber}?text=${encodeURIComponent(
+  const { data } = useCms();
+  const href = `https://wa.me/${data.clubInfo.whatsappNumber}?text=${encodeURIComponent(
     "Hola Just_Badminton, quiero información sobre una clase de prueba en Vitoria-Gasteiz."
   )}`;
 

@@ -3,8 +3,10 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { CheckCircle2, Mail, MessageCircle, Phone, Send } from "lucide-react";
-import { CLUB_INFO, PLAYER_LEVELS, TRAINING_GROUPS } from "@/data/clubData";
+import { PLAYER_LEVELS } from "@/data/clubData";
 import type { PlayerLevel, TrialFormData } from "@/types/club";
+import { useCms } from "./cms/CmsContext";
+import { EditableText } from "./cms/EditableText";
 
 interface TrialContactFormProps {
   preselectedGroupId?: string;
@@ -23,6 +25,8 @@ const INITIAL_FORM: TrialFormData = {
 };
 
 export function TrialContactForm({ preselectedGroupId }: TrialContactFormProps) {
+  const { data, updateData } = useCms();
+  const { clubInfo, groups, sectionCopy } = data;
   const [formData, setFormData] = useState<TrialFormData>(INITIAL_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
@@ -34,31 +38,31 @@ export function TrialContactForm({ preselectedGroupId }: TrialContactFormProps) 
     }
   }, [preselectedGroupId]);
 
-  const validate = (data: TrialFormData): FormErrors => {
+  const validate = (form: TrialFormData): FormErrors => {
     const nextErrors: FormErrors = {};
 
-    if (data.fullName.trim().length < 3) {
+    if (form.fullName.trim().length < 3) {
       nextErrors.fullName = "Introduce tu nombre y apellidos.";
     }
 
-    if (!data.birthYearOrAge.trim()) {
+    if (!form.birthYearOrAge.trim()) {
       nextErrors.birthYearOrAge = "Indica edad o año de nacimiento.";
     }
 
-    const digits = data.phone.replace(/\D/g, "");
+    const digits = form.phone.replace(/\D/g, "");
     if (digits.length < 9) {
       nextErrors.phone = "Introduce un teléfono / WhatsApp válido (mín. 9 dígitos).";
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       nextErrors.email = "Introduce un correo electrónico válido.";
     }
 
-    if (!data.level) {
+    if (!form.level) {
       nextErrors.level = "Selecciona tu nivel actual.";
     }
 
-    if (!data.groupId) {
+    if (!form.groupId) {
       nextErrors.groupId = "Selecciona el grupo que te interesa.";
     }
 
@@ -88,16 +92,17 @@ export function TrialContactForm({ preselectedGroupId }: TrialContactFormProps) 
     setSubmitted(false);
   };
 
-  const selectedGroup = TRAINING_GROUPS.find((g) => g.id === formData.groupId);
+  const selectedGroup = groups.find((g) => g.id === formData.groupId);
   const whatsappText = encodeURIComponent(
     `Hola Just_Badminton, me gustaría solicitar una clase de prueba${
-      selectedGroup ? ` para el grupo ${selectedGroup.name}` : ""
+      selectedGroup ? ` para el grupo ${selectedGroup.name.replace(/<[^>]+>/g, "")}` : ""
     }.`
   );
 
   return (
     <section
       id="contacto"
+      data-component="TrialContactForm"
       className="relative border-y border-slate-800/80 bg-[#0E1424]/70 py-20 sm:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -109,21 +114,44 @@ export function TrialContactForm({ preselectedGroupId }: TrialContactFormProps) 
             transition={{ duration: 0.45 }}
             className="lg:col-span-5"
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-emerald-400 uppercase">
-              Clase de Prueba Gratuita
-            </span>
-            <h2 className="font-display mt-4 text-3xl font-extrabold tracking-tight text-slate-50 sm:text-5xl">
-              Ven a probar a la pista sin compromiso
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-slate-400">
-              Rellena el formulario y el equipo técnico de{" "}
-              <strong className="font-semibold text-slate-200">Just_Badminton</strong> te propondrá
-              el mejor día y horario para tu primera sesión gratuita en Vitoria-Gasteiz.
-            </p>
+            <EditableText
+              value={sectionCopy.contactBadge}
+              multiline={false}
+              className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-emerald-400 uppercase"
+              onChange={(val) =>
+                updateData((prev) => ({
+                  ...prev,
+                  sectionCopy: { ...prev.sectionCopy, contactBadge: val },
+                }))
+              }
+            />
+            <EditableText
+              as="h2"
+              multiline={false}
+              value={sectionCopy.contactTitle}
+              className="font-display mt-4 text-3xl font-extrabold tracking-tight text-slate-50 sm:text-5xl"
+              onChange={(val) =>
+                updateData((prev) => ({
+                  ...prev,
+                  sectionCopy: { ...prev.sectionCopy, contactTitle: val },
+                }))
+              }
+            />
+            <EditableText
+              as="p"
+              value={sectionCopy.contactDescription}
+              className="mt-4 text-base leading-relaxed text-slate-400"
+              onChange={(val) =>
+                updateData((prev) => ({
+                  ...prev,
+                  sectionCopy: { ...prev.sectionCopy, contactDescription: val },
+                }))
+              }
+            />
 
             <div className="mt-8 space-y-4">
               <a
-                href={`https://wa.me/${CLUB_INFO.whatsappNumber}?text=${whatsappText}`}
+                href={`https://wa.me/${clubInfo.whatsappNumber}?text=${whatsappText}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-4 rounded-2xl border border-emerald-500/30 bg-[#131B2E] p-4 transition-all hover:border-emerald-400 hover:bg-[#172138]"
@@ -135,12 +163,12 @@ export function TrialContactForm({ preselectedGroupId }: TrialContactFormProps) 
                   <p className="text-xs font-semibold tracking-wider text-emerald-400 uppercase">
                     WhatsApp Directo
                   </p>
-                  <p className="text-sm font-semibold text-slate-100">{CLUB_INFO.phoneDisplay}</p>
+                  <p className="text-sm font-semibold text-slate-100">{clubInfo.phoneDisplay}</p>
                 </div>
               </a>
 
               <a
-                href={`mailto:${CLUB_INFO.email}`}
+                href={`mailto:${clubInfo.email}`}
                 className="flex items-center gap-4 rounded-2xl border border-slate-800 bg-[#131B2E] p-4 transition-all hover:border-sky-400/50 hover:bg-[#172138]"
               >
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-400/15 text-sky-400">
@@ -150,7 +178,7 @@ export function TrialContactForm({ preselectedGroupId }: TrialContactFormProps) 
                   <p className="text-xs font-semibold tracking-wider text-sky-400 uppercase">
                     Correo del Club
                   </p>
-                  <p className="text-sm font-semibold text-slate-100">{CLUB_INFO.email}</p>
+                  <p className="text-sm font-semibold text-slate-100">{clubInfo.email}</p>
                 </div>
               </a>
 
@@ -195,14 +223,14 @@ export function TrialContactForm({ preselectedGroupId }: TrialContactFormProps) 
                     <strong className="text-emerald-400">Just_Badminton</strong> se pondrá en
                     contacto contigo en menos de 24 horas para confirmar tu clase de prueba en{" "}
                     <strong className="text-slate-100">
-                      {selectedGroup?.name ?? "el grupo seleccionado"}
+                      {selectedGroup?.name.replace(/<[^>]+>/g, "") ?? "el grupo seleccionado"}
                     </strong>
                     .
                   </p>
 
                   <div className="mt-7 flex flex-wrap justify-center gap-3">
                     <a
-                      href={`https://wa.me/${CLUB_INFO.whatsappNumber}?text=${whatsappText}`}
+                      href={`https://wa.me/${clubInfo.whatsappNumber}?text=${whatsappText}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
@@ -358,13 +386,13 @@ export function TrialContactForm({ preselectedGroupId }: TrialContactFormProps) 
                         <option value="" className="bg-[#0B0F19] text-slate-400">
                           Elige un grupo
                         </option>
-                        {TRAINING_GROUPS.map((group) => (
+                        {groups.map((group) => (
                           <option
                             key={group.id}
                             value={group.id}
                             className="bg-[#0B0F19] text-slate-100"
                           >
-                            {group.name} ({group.ageRange})
+                            {group.name.replace(/<[^>]+>/g, "")} ({group.ageRange.replace(/<[^>]+>/g, "")})
                           </option>
                         ))}
                       </select>
